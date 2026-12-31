@@ -6,6 +6,11 @@
  * Licensed under the MIT license.
  */
 
+/**
+ Register the cfpathcheck task.
+
+ @param {typeof import('grunt')} grunt - The Grunt instance loading the plugin.
+ */
 module.exports = function (grunt) {
 	'use strict';
 
@@ -16,7 +21,11 @@ module.exports = function (grunt) {
 		'cfpathcheck',
 		'Grunt wrapper for cfpathcheck',
 		function () {
-			// Merge task-specific and/or target-specific options with these defaults.
+			/**
+			 Task and target options merged with the defaults.
+
+			 @type {{reporter: string, outFile?: string}}
+			 */
 			const options = this.options({
 				reporter: 'console',
 				outFile: undefined,
@@ -31,21 +40,23 @@ module.exports = function (grunt) {
 			const done = this.async();
 
 			(async function () {
-				// @see https://dev.to/adamcoster/commonjs-and-esm-importexport-compatibility-by-simple-example-50pl
-				const cfpathcheck = (await import('cfpathcheck/lib/cfpathcheck.js'));
+				const cfpathcheck = await import('cfpathcheck');
 
 				// Iterate over all specified file groups.
 				if (typeof file !== 'undefined') {
-					const violations = cfpathcheck.check(file, 'json');
+					const violations = cfpathcheck.check(file);
 					const output = cfpathcheck.formatter(violations, options.reporter);
 
 					cfpathcheck.writeOutput(output);
 
 					if (options.outFile) {
-						cfpathcheck.writeFile(
-							cfpathcheck.formatter(violations, 'checkstyle'),
-							options.outFile,
-						);
+						const report = cfpathcheck.formatter(violations, 'checkstyle');
+						if (typeof report !== 'string') {
+							done(new TypeError('Expected Checkstyle output to be a string.'));
+							return;
+						}
+
+						cfpathcheck.writeFile(report, options.outFile);
 					}
 				}
 
