@@ -18,11 +18,12 @@
   },
   "license": "MIT",
   "scripts": {
-    "test": "npm run test:snyk && npm run test:lint && npm run test:engines && npm run test:grunt",
-    "test:ci": "npm run test:lint && npm run test:engines && npm run test:grunt",
+    "test": "npm run test:snyk && npm run test:ci",
+    "test:ci": "npm run test:lint && npm run test:types && npm run test:engines && npm run test:grunt",
     "test:engines": "ls-engines",
     "test:grunt": "./test-grunt.sh",
     "test:lint": "xo",
+    "test:types": "tsc --noEmit --allowJs --checkJs --strict --module nodenext Gruntfile.js tasks/cfpathcheck.js",
     "test:snyk": "snyk test --dev",
     "snyk-protect": "snyk-protect",
     "prepare": "npm run snyk-protect"
@@ -32,9 +33,11 @@
     "cfpathcheck": "^12.0.1"
   },
   "devDependencies": {
+    "@types/grunt": "0.4.32",
     "grunt": "1.6.3",
     "ls-engines": "0.10.1",
     "prettier": "3.10.2",
+    "typescript": "6.0.3",
     "xo": "^5.0.0"
   },
   "snyk": true,
